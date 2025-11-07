@@ -1,50 +1,50 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import './Quiz.css'
-import QuizQuestion from '../core/QuizQuestion';
-// Hint: Take advantage of the QuizQuestion interface
+import QuizCore from '../core/QuizCore';
+import QuizData from '../data/quizData2';
 
-interface QuizState {
-  questions: QuizQuestion[]
-  currentQuestionIndex: number
-  selectedAnswer: string | null
-  score: number
-}
 
 const Quiz: React.FC = () => {
-  // TODO: Task1 - Seprate the logic of quiz from the UI.
-  // Hint: Take advantage of QuizCore to manage quiz state separately from the UI.
-  const initialQuestions: QuizQuestion[] = [
-    {
-      question: 'What is the capital of France?',
-      options: ['London', 'Berlin', 'Paris', 'Madrid'],
-      correctAnswer: 'Paris',
-    },
-  ];
-  const [state, setState] = useState<QuizState>({
-    questions: initialQuestions,
-    currentQuestionIndex: 0,  // Initialize the current question index.
-    selectedAnswer: null,  // Initialize the selected answer.
-    score: 0,  // Initialize the score.
-  });
+  // BG: State initialization
+  const quizCoreRef = useRef(new QuizCore(QuizData));
+  const quizCore = quizCoreRef.current;
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [currentQuestion, setCurrentQuestion] = useState(quizCore.getCurrentQuestion());
+  const numQuestions = quizCore.getTotalQuestions();
+  const score = quizCore.getScore();
+  const hasNextQuestion = quizCore.hasNextQuestion();
+  const buttonText = hasNextQuestion ? 'Next Question' : 'Submit';
 
+  // BG: Event handlers
   const handleOptionSelect = (option: string): void => {
-    setState((prevState) => ({ ...prevState, selectedAnswer: option }));
+    setSelectedAnswer(option);
   }
 
-
   const handleButtonClick = (): void => {
-    // TODO: Task3 - Implement the logic for button click ("Next Question" and "Submit").
-    // Hint: You might want to check for a function in the core logic to help with this.
+    if(currentQuestion) {
+      quizCore.answerQuestion(selectedAnswer ?? '');
+    }
+
+    setSelectedAnswer(null);
+    
+    // BG: If there's a next question, move to it
+    if(hasNextQuestion) {
+      quizCore.nextQuestion();
+
+      setCurrentQuestion(quizCore.getCurrentQuestion());
+    }
+    // BG: Otherwise, finalize the quiz
+    else {
+      setCurrentQuestion(null);
+    }
   } 
 
-  const { questions, currentQuestionIndex, selectedAnswer, score } = state;
-  const currentQuestion = questions[currentQuestionIndex];
 
   if (!currentQuestion) {
     return (
       <div>
         <h2>Quiz Completed</h2>
-        <p>Final Score: {score} out of {questions.length}</p>
+        <p>Final Score: {score} out of {numQuestions}</p>
       </div>
     );
   }
@@ -70,7 +70,13 @@ const Quiz: React.FC = () => {
       <h3>Selected Answer:</h3>
       <p>{selectedAnswer ?? 'No answer selected'}</p>
 
-      <button onClick={handleButtonClick}>Next Question</button>
+      <button 
+        onClick={handleButtonClick}
+        className={hasNextQuestion ? 'next' : 'submit'}
+        disabled={!selectedAnswer}
+      >
+        {buttonText}
+      </button>
     </div>
   );
 };
