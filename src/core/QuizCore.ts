@@ -1,4 +1,3 @@
-import quizData from '../data/quizData';
 import QuizQuestion from './QuizQuestion';
 
 /**
@@ -17,8 +16,8 @@ class QuizCore {
   /**
    * Constructor
    */
-  constructor() {
-    this.questions = quizData;
+  constructor(quizQuestions: QuizQuestion[]) {
+    this.questions = quizQuestions;
     this.currentQuestionIndex = 0;
     this.score = 0;
   }
